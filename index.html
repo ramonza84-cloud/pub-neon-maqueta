@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#111114">
-  <meta name="description" content="Propuesta comercial interactiva para Pub Neón en Dolores de Pacheco.">
-  <title>Pub Neón — Propuesta comercial</title>
+  <meta name="description" content="Demostración interactiva del Club Neón, la tarjeta digital de Pub Neón en Dolores de Pacheco.">
+  <title>Pub Neón — Club Neón</title>
   <link rel="stylesheet" href="style.css">
   <script src="demo.js" defer></script>
 </head>
@@ -16,9 +16,9 @@
     <div class="wrap header-inner">
       <a class="logo" href="#inicio"><span>PUB</span> NEÓN<span class="logo-dot">.</span></a>
       <nav aria-label="Navegación principal">
-        <a href="#entre-semana">Entre semana</a>
         <a href="#club">Club Neón</a>
         <a href="#agenda">Agenda</a>
+        <a href="#ambiente">Galería</a>
         <a href="#visita">Ubicación</a>
       </nav>
       <a class="btn btn-small outline" href="#propietarios">Panel del dueño</a>
@@ -30,47 +30,87 @@
         <div class="hero-content">
           <p class="label">Propuesta interactiva · Dolores de Pacheco</p>
           <h1 id="titular">NOS VEMOS<br>EN EL <em>NEÓN<span>.</span></em></h1>
-          <p class="hero-copy">Un motivo para pasar entre semana. Una tarjeta que te invita a volver.</p>
+          <p class="hero-copy">Club Neón, tu tarjeta de sellos en el móvil. Escanea el QR del local para conseguirla.</p>
           <div class="actions">
-            <a class="btn fill" href="#entre-semana">Ver el plan entre semana</a>
-            <a class="btn outline" href="#club">Probar el Club Neón</a>
+            <a class="btn fill" href="#club">Probar mi tarjeta</a>
+            <a class="btn outline" href="#agenda">Ver la agenda</a>
           </div>
         </div>
         <p class="photo-credit">Escena de ambiente generada para la maqueta</p>
       </div>
     </section>
 
-    <section class="wrap section" id="entre-semana" aria-labelledby="entre-titulo">
-      <div class="section-head">
-        <div><p class="label">Promociones de demostración</p><h2 id="entre-titulo">EL PLAN DE<br>ENTRE SEMANA<span>.</span></h2></div>
-        <p>Una campaña para el día que queráis mover. El cliente muestra su código en el local y el equipo puede registrar la visita.</p>
-      </div>
-      <div class="promo">
-        <div class="promo-art" aria-hidden="true"><span>NEÓN</span><strong>ENTRE<br>SEMANA</strong></div>
-        <div class="promo-copy">
-          <p class="label" id="promo-state">Activa en la demo</p>
-          <h3 id="promo-title">Vuelve entre semana</h3>
-          <p id="promo-info">Miércoles · Una visita validada suma un sello al Club Neón.</p>
-          <p class="capacity" id="promo-capacity"></p><button class="btn fill" type="button" id="show-code">Ver código de prueba</button>
-        </div>
-      </div>
-    </section>
-
     <section class="club-section" id="club" aria-labelledby="club-titulo">
       <div class="wrap section club-layout">
         <div>
-          <p class="label">Fidelización digital · Demo</p>
+          <p class="label">Fidelización digital · Demo interactiva</p>
           <h2 id="club-titulo">CLUB<br>NEÓN<span>.</span></h2>
-          <p>El cliente guarda su tarjeta en el móvil. El equipo valida cada visita que cumple las condiciones. La recompensa la decide el pub antes de lanzar el programa.</p>
-          <a class="btn outline" href="#operacion">Simular una visita desde el panel</a>
+          <p>Escanea el QR del pub y abre tu tarjeta en el navegador. Enséñala al pagar para sumar un sello. Cuando la completes, podrás canjear tu recompensa.</p>
+          <div class="local-qr" id="local-qr">
+            <img class="qr-image" src="qr-local.png" alt="Código QR para abrir el alta de la tarjeta de demostración" width="112" height="112">
+            <div>
+              <h3>QR del local</h3>
+              <p>Escanéalo con otro móvil o prueba el mismo paso aquí.</p>
+            </div>
+          </div>
+          <p class="label" id="from-qr" hidden>Has abierto el QR del local</p>
+          <div class="actions">
+            <button type="button" class="btn fill" id="create-card">Crear mi tarjeta de prueba</button>
+            <a class="btn outline" id="jump-to-card" href="#mi-tarjeta" hidden>Ver mi tarjeta</a>
+          </div>
+          <p class="hint">Se guarda en este navegador. Solo necesitas el móvil y el QR del pub.</p>
         </div>
-        <article class="loyalty-card" aria-label="Tarjeta de fidelización de muestra">
-          <div class="card-top"><span class="logo"><span>PUB</span> NEÓN<span class="logo-dot">.</span></span><span class="tag">Tarjeta de prueba</span></div>
-          <strong class="card-title">TU PASE<br>DE VUELTA.</strong>
-          <div class="stamps" id="stamps" aria-hidden="true"></div>
-          <p class="card-count" id="stamp-count" aria-live="polite"></p>
-          <p class="card-note">Identificador de muestra <strong>CLUB-DEMO</strong></p>
+        <article class="loyalty-card" id="mi-tarjeta" tabindex="-1" aria-labelledby="tarjeta-titulo">
+          <div class="card-top">
+            <span class="logo"><span>PUB</span> NEÓN<span class="logo-dot">.</span></span>
+            <span class="tag">Tarjeta de prueba</span>
+          </div>
+          <h3 class="card-title" id="tarjeta-titulo">TU PASE<br>DE VUELTA.</h3>
+          <p class="card-note" id="card-unissued">Crea la tarjeta de prueba para ver tu QR y empezar a sumar sellos.</p>
+          <div id="card-issued" hidden>
+            <div class="customer-qr">
+              <img class="qr-image" src="qr-tarjeta-demo.png" alt="Código QR del cliente de muestra CLUB-NEON-DEMO-01" width="112" height="112">
+              <div><p>Enseña tu QR al pagar</p><p class="card-note">Código de muestra<br><strong>CLUB-NEON-DEMO-01</strong></p></div>
+            </div>
+            <div class="stamps" id="stamps" aria-hidden="true"></div>
+            <p class="card-count" id="stamp-count" role="status"></p>
+          </div>
+          <p class="card-note"><strong>Recompensa de prueba</strong><br><span id="card-reward">Detalle del Club</span></p>
         </article>
+      </div>
+    </section>
+
+    <section class="panel section" id="propietarios" aria-labelledby="panel-titulo">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="label">Acceso privado simulado</p><h2 id="panel-titulo">PANEL DEL<br>DUEÑO<span>.</span></h2></div>
+          <p>En el pub, el personal abriría el panel privado y escanearía la tarjeta al cobrar. Prueba cómo se añade un sello con un toque.</p>
+        </div>
+        <details class="owner-box" id="owner-panel">
+          <summary class="owner-summary"><span>Abrir panel de prueba</span><span class="summary-icon" aria-hidden="true"></span></summary>
+          <div class="owner-body">
+            <h3>Validar una compra</h3>
+            <p id="owner-card-status" class="hint">Crea primero una tarjeta de prueba.</p>
+            <div class="actions">
+              <button type="button" class="btn fill" id="simulate-scan" disabled>Simular escaneo y sumar sello</button>
+              <button type="button" class="btn outline" id="redeem" disabled>Canjear recompensa de prueba</button>
+            </div>
+            <p class="status" id="owner-feedback" role="status"></p>
+            <p class="hint">Cada pulsación simula una compra distinta. El acceso privado, la lectura del QR del cliente, los sellos y el canje están simulados. La demo usa una tarjeta de muestra y guarda los cambios en este navegador.</p>
+            <details class="club-settings" id="club-settings">
+              <summary class="owner-summary"><span>Ajustar sellos y recompensa</span><span class="summary-icon" aria-hidden="true"></span></summary>
+              <form id="settings-form" class="settings-form">
+                <label for="edit-goal">Sellos para un canje</label>
+                <input id="edit-goal" name="goal" type="number" min="1" max="12" step="1" inputmode="numeric" value="3" required>
+                <label for="edit-reward">Nombre de la recompensa de prueba</label>
+                <input id="edit-reward" name="reward" maxlength="60" value="Detalle del Club" required>
+                <button type="submit" class="btn fill">Guardar ajustes</button>
+                <p class="status" id="settings-feedback" role="status"></p>
+              </form>
+            </details>
+            <button class="btn outline btn-small reset-demo" id="reset" type="button">Restablecer demo</button>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -82,13 +122,6 @@
       <div class="notice">
         <div><h3>Agenda sin fechas confirmadas</h3><p>La ficha de cada plan mostrará fecha, hora y condiciones cuando el propietario confirme la actividad y su autorización.</p></div>
         <span class="tag">Pendiente de programación</span>
-      </div>
-    </section>
-
-    <section class="breakfast" aria-labelledby="desayunos-titulo">
-      <div class="wrap breakfast-inner">
-        <div><p class="label">Pendiente de verificar · Sin oferta activa</p><h2 id="desayunos-titulo">DESAYUNOS<span>.</span></h2></div>
-        <p>Espacio reservado en la propuesta. Solo se habilitaría para clientes si se confirma que el servicio está autorizado para este local.</p>
       </div>
     </section>
 
@@ -110,83 +143,9 @@
       </div>
     </section>
 
-    <section class="panel section" id="propietarios" aria-labelledby="panel-titulo">
-      <div class="wrap">
-        <div class="section-head">
-          <div><p class="label">Demostración para el propietario</p><h2 id="panel-titulo">TU PANEL<br>COMERCIAL<span>.</span></h2></div>
-          <p>Activa un día, registra una visita de prueba y revisa cómo cambia el resultado. Los cambios se guardan en este navegador para la demostración.</p>
-        </div>
-        <div class="controls">
-          <form id="promo-form" class="control">
-            <h3>Gestionar la campaña y el Club</h3>
-            <label for="edit-title">Nombre de la campaña</label>
-            <input id="edit-title" name="title" maxlength="60" required>
-            <label for="edit-day">Día de la campaña</label>
-            <select id="edit-day" name="day">
-              <option value="Lunes">Lunes</option><option value="Martes">Martes</option><option value="Miércoles">Miércoles</option><option value="Jueves">Jueves</option>
-            </select>
-            <label for="edit-limit">Cupo de visitas de prueba</label><input id="edit-limit" name="limit" type="number" min="1" max="200" step="1" required><label for="edit-goal">Sellos para un canje de prueba</label><input id="edit-goal" name="goal" type="number" min="3" max="8" step="1" required><label class="checkbox"><input type="checkbox" name="active" id="edit-active"> Mostrar en la maqueta</label>
-            <button type="submit" class="btn fill">Guardar campaña</button>
-            <p class="status" id="promo-feedback" role="status"></p>
-          </form>
-          <form id="visit-form" class="control">
-            <h3 id="operacion">Validar una visita de prueba</h3>
-            <label for="visit-code">Código mostrado en el local</label>
-            <input id="visit-code" name="code" maxlength="24" placeholder="CLUB-DEMO o código de campaña" required autocomplete="off">
-            <label for="channel">Cómo llegó el cliente</label>
-            <select id="channel" name="channel"><option>Sin indicar</option><option>Instagram</option><option>Google Maps</option><option>En el local</option></select>
-            <div class="money-fields">
-              <div><label for="ticket">Importe neto (€)</label><input id="ticket" name="ticket" type="number" min="0" max="100000" step="0.01" inputmode="decimal"></div>
-              <div><label for="cost">Coste variable (€)</label><input id="cost" name="cost" type="number" min="0" max="100000" step="0.01" inputmode="decimal"></div>
-            </div>
-            <p class="hint">Puedes dejar ambos campos vacíos o introducir cifras hipotéticas para probar el cálculo. Incluye la recompensa o coste directo en el coste variable cuando corresponda.</p>
-            <div class="actions"><button type="submit" class="btn fill">Registrar visita de prueba</button><button type="button" id="redeem" class="btn outline">Simular canje</button></div>
-            <p class="status" id="visit-feedback" role="status"></p>
-          </form>
-        </div>
-        <section class="results" aria-labelledby="resultados-titulo">
-          <div class="results-head"><div><p class="label">Datos simulados</p><h3 id="resultados-titulo">Resultados de la prueba</h3></div><button id="reset" class="btn outline btn-small" type="button">Restablecer demo</button></div>
-          <dl class="metrics" aria-live="polite">
-            <div><dt>Visitas registradas</dt><dd id="metric-visits">0</dd></div>
-            <div><dt>Usos de campaña</dt><dd id="metric-promo">0</dd></div>
-            <div><dt>Canjes del Club</dt><dd id="metric-redeems">0</dd></div>
-            <div><dt>Ingresos registrados</dt><dd id="metric-sales">—</dd></div>
-            <div><dt>Margen de lo registrado</dt><dd id="metric-margin">—</dd></div>
-          </dl>
-          <div class="chart" id="source-chart" aria-label="Visitas de prueba por canal"></div>
-          <p class="hint">El margen mostrado es el importe neto menos el coste variable de las visitas con ambos importes. Para estimar el efecto real, compara el margen total del local en el mismo día y franja durante semanas comparables, con y sin campaña.</p>
-        </section>
-        <section class="pilot" aria-labelledby="piloto-titulo">
-          <p class="label">Primera prueba propuesta</p>
-          <h3 id="piloto-titulo">Medir si compensa repetir</h3>
-          <ol>
-            <li>Elegir un día flojo y compartir la campaña con el enlace de la web.</li>
-            <li>Validar el código en el local y anotar el canal, el importe y el coste.</li>
-            <li>Comparar cierres de caja y margen con semanas equivalentes. Revisar si vuelven quienes usan la tarjeta.</li>
-          </ol>
-          <p>Para un piloto real, el panel necesitaría acceso para el personal y códigos de un solo uso. La tarjeta puede empezar con un identificador, sin pedir nombre ni teléfono.</p>
-<h3 class="ideas-title">Qué añade la web</h3>
-<ul>
-  <li><strong>Cupo y cierre de campaña.</strong> Limita cuántas visitas pueden acceder a la promoción. Útil cuando quieres controlar cuánto te puede costar.</li>
-  <li><strong>De dónde viene la visita.</strong> Usa un enlace distinto en Instagram, Maps o el QR del local. Cuenta visitas validadas y margen registrado por el equipo.</li>
-  <li><strong>Invitaciones de clientes habituales.</strong> En una fase posterior, prueba un código de invitación que solo cuente cuando la persona invitada haga una visita validada.</li>
-</ul>
-<p>Google Maps ya permite publicar novedades, ofertas y eventos. La web aporta la tarjeta y la validación en el local, mientras que Maps y las redes ayudan a difundir la campaña. <a href="https://support.google.com/business/answer/7342169?hl=es" target="_blank" rel="noopener">Publicaciones en Google</a></p>
-        </section>
-      </div>
-    </section>
   </main>
-  <footer><div class="wrap footer-inner"><a class="logo" href="#inicio"><span>PUB</span> NEÓN<span class="logo-dot">.</span></a><p>Propuesta comercial · Imágenes generadas y datos de demostración.</p></div></footer>
+  <footer><div class="wrap footer-inner"><a class="logo" href="#inicio"><span>PUB</span> NEÓN<span class="logo-dot">.</span></a><p>Propuesta Club Neón · Imágenes generadas y datos de demostración.</p></div></footer>
 
-  <dialog id="code-dialog" aria-labelledby="code-title">
-    <div class="dialog-body">
-      <p class="label">Simulación · Sin valor comercial</p>
-      <h2 id="code-title">Tu código</h2>
-      <p class="coupon" id="coupon">NEON-DEMO</p>
-      <p id="coupon-note"></p>
-      <div class="actions"><button class="btn fill" type="button" id="try-code">Probarlo en el panel</button><form method="dialog"><button class="btn outline">Cerrar</button></form></div>
-    </div>
-  </dialog>
   <dialog id="gallery-dialog" aria-labelledby="gallery-caption">
     <div class="dialog-body"><img id="gallery-image" alt=""><p id="gallery-caption"></p><form method="dialog"><button class="btn outline">Cerrar imagen</button></form></div>
   </dialog>

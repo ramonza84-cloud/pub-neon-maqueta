@@ -1,62 +1,62 @@
 "use strict";
 
-const storageKey = "pub-neon-demo-v2";
-const weekdays = ["Lunes", "Martes", "Miércoles", "Jueves"];
-const channels = ["Sin indicar", "Instagram", "Google Maps", "En el local"];
-const sourceParams = new Map([["instagram", "Instagram"], ["maps", "Google Maps"], ["local", "En el local"]]);
-const sourceCodes = new Map([["NEON-DEMO", "Sin indicar"], ["NEON-DEMO-IG", "Instagram"], ["NEON-DEMO-MAPS", "Google Maps"], ["NEON-DEMO-LOCAL", "En el local"]]);
-const source = sourceParams.get(new URLSearchParams(location.search).get("origen")) ?? channels[0];
-const couponCode = [...sourceCodes].find(([, channel]) => channel === source)[0];
-const money = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
+const storageKey = "pub-neon-club-demo-v1";
+const defaults = { issued: false, stamps: 0, goal: 3, reward: "Detalle del Club" };
 const byId = (id) => document.getElementById(id);
 const setText = (id, value) => { byId(id).textContent = value; };
 
-function initialState() {
-  return {
-    promo: { title: "Vuelve entre semana", day: "Miércoles", active: true, limit: 12 },
-    goal: 4,
-    stamps: 2,
-    redeems: 0,
-    entries: []
-  };
-}
-
-function loadState() {
+function readState(raw) {
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (saved && weekdays.includes(saved.promo?.day) && Array.isArray(saved.entries)) return saved;
+    const saved = JSON.parse(raw);
+    if (typeof saved?.issued === "boolean"
+      && Number.isInteger(saved.stamps) && saved.stamps >= 0
+      && Number.isInteger(saved.goal) && saved.goal >= 1 && saved.goal <= 12
+      && typeof saved.reward === "string" && saved.reward.trim() && saved.reward.length <= 60) {
+      return saved;
+    }
   } catch {
-    // The demonstration remains usable with storage blocked.
+    // Invalid saved data falls back to the original demo.
   }
-  return initialState();
+  return { ...defaults };
 }
 
-let state = loadState();
+let state;
+try {
+  state = readState(localStorage.getItem(storageKey));
+} catch {
+  state = { ...defaults };
+}
 
-function saveState() {
+function saveState(changes) {
+  state = { ...state, ...changes };
   try {
     localStorage.setItem(storageKey, JSON.stringify(state));
   } catch {
-    // Changes remain in memory until the page is closed.
+    // The demonstration remains usable until the page closes.
   }
   render();
 }
 
+function syncSettings() {
+  byId("edit-goal").value = state.goal;
+  byId("edit-reward").value = state.reward;
+}
+
 function render() {
-  const { promo, stamps, goal, entries, redeems } = state;
-  const promoUses = entries.filter((entry) => entry.campaign).length;
-  const slots = Math.max(0, (promo.limit ?? 12) - promoUses);
-  const promoStatus = promo.active ? (slots ? "Activa en la demo" : "Cupo completado en la demo") : "En pausa en la demo";
-  setText("promo-state", promoStatus);
-  setText("promo-capacity", promo.active && slots ? slots + (slots === 1 ? " plaza de prueba disponible" : " plazas de prueba disponibles") : "");
-  setText("promo-title", promo.title);
-  setText("promo-info", promo.active ? promo.day + " · Una visita validada suma un sello al Club Neón." : "El equipo puede activarla desde el panel.");
-  byId("show-code").hidden = !promo.active || slots === 0;
-  byId("edit-title").value = promo.title;
-  byId("edit-day").value = promo.day;
-  byId("edit-active").checked = promo.active;
-  byId("edit-goal").value = goal;
-  byId("edit-limit").value = promo.limit ?? 12;
+  const { issued, stamps, goal, reward } = state;
+  const ready = issued && stamps >= goal;
+  const progress = Math.min(stamps, goal) + " de " + goal + " sellos";
+  byId("create-card").hidden = issued;
+  byId("jump-to-card").hidden = !issued;
+  byId("card-unissued").hidden = issued;
+  byId("card-issued").hidden = !issued;
+  byId("simulate-scan").disabled = !issued || ready;
+  byId("redeem").disabled = !ready;
+  setText("card-reward", reward);
+  setText("stamp-count", ready ? "Recompensa lista · " + progress : progress);
+  setText("owner-card-status", !issued ? "Crea primero una tarjeta de prueba."
+    : ready ? "Recompensa lista. Simula el canje antes de añadir otro sello."
+    : "Tarjeta de prueba activa · " + progress);
 
   const stampNodes = Array.from({ length: goal }, (_, index) => {
     const stamp = document.createElement("span");
@@ -65,118 +65,57 @@ function render() {
     return stamp;
   });
   byId("stamps").replaceChildren(...stampNodes);
-  setText("stamp-count", stamps + " de " + goal + " sellos" + (stamps >= goal ? " · Canje disponible" : ""));
-  byId("redeem").disabled = stamps < goal;
-
-  const tickets = entries.filter((entry) => entry.ticket !== null);
-  const total = tickets.reduce((sum, entry) => sum + entry.ticket, 0);
-  const margin = tickets.reduce((sum, entry) => sum + entry.ticket - entry.cost, 0);
-  setText("metric-visits", entries.length);
-  setText("metric-promo", promoUses);
-  setText("metric-redeems", redeems);
-  setText("metric-sales", tickets.length ? money.format(total / 100) : "—");
-  setText("metric-margin", tickets.length ? money.format(margin / 100) : "—");
-  const counts = channels.map((channel) => entries.filter((entry) => entry.channel === channel).length);
-  const max = Math.max(1, ...counts);
-  const rows = channels.map((channel, index) => {
-    const row = document.createElement("div");
-    row.className = "chart-row";
-    const label = document.createElement("span");
-    label.textContent = channel;
-    const bar = document.createElement("meter");
-    bar.max = max;
-    bar.value = counts[index];
-    bar.setAttribute("aria-label", channel + ": " + counts[index] + " visitas");
-    const count = document.createElement("span");
-    count.textContent = counts[index];
-    row.append(label, bar, count);
-    return row;
-  });
-  byId("source-chart").replaceChildren(...rows);
 }
 
-byId("promo-form").addEventListener("submit", (event) => {
+const fromLocalQr = new URLSearchParams(location.search).get("club") === "alta";
+byId("local-qr").hidden = fromLocalQr;
+byId("from-qr").hidden = !fromLocalQr;
+
+byId("create-card").addEventListener("click", () => {
+  saveState({ issued: true });
+  byId("mi-tarjeta").focus();
+});
+byId("owner-panel").addEventListener("toggle", (event) => {
+  event.currentTarget.querySelector("summary span").textContent = event.currentTarget.open
+    ? "Cerrar panel de prueba" : "Abrir panel de prueba";
+});
+byId("simulate-scan").addEventListener("click", () => {
+  if (!state.issued || state.stamps >= state.goal) return;
+  saveState({ stamps: state.stamps + 1 });
+  setText("owner-feedback", state.stamps === state.goal
+    ? "Sello añadido. Recompensa lista." : "Sello añadido correctamente.");
+});
+byId("redeem").addEventListener("click", () => {
+  if (!state.issued || state.stamps < state.goal) return;
+  saveState({ stamps: state.stamps - state.goal });
+  setText("owner-feedback", "Canje de prueba registrado.");
+});
+byId("settings-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const data = new FormData(event.currentTarget);
-  const title = data.get("title").trim();
-  if (!title) {
-    setText("promo-feedback", "Escribe un nombre para la campaña.");
+  const goal = Number(data.get("goal"));
+  const reward = data.get("reward").trim();
+  if (!Number.isInteger(goal) || goal < 1 || goal > 12 || !reward) {
+    setText("settings-feedback", "Elige de 1 a 12 sellos y escribe la recompensa.");
     return;
   }
-  state.promo = { title, day: data.get("day"), active: data.has("active"), limit: Number(data.get("limit")) };
-  state.goal = Number(data.get("goal"));
-  state.stamps = Math.min(state.stamps, state.goal);
-  saveState();
-  setText("promo-feedback", "Cambios guardados en la maqueta.");
+  saveState({ goal, reward });
+  syncSettings();
+  setText("settings-feedback", "Ajustes guardados.");
+  setText("owner-feedback", "");
 });
-
-const codeDialog = byId("code-dialog");
-byId("show-code").addEventListener("click", () => {
-  setText("coupon", couponCode);
-  setText("coupon-note", state.promo.day + " de demostración. En un piloto, el equipo validaría el código al llegar al pub.");
-  codeDialog.showModal();
-});
-byId("try-code").addEventListener("click", () => {
-  codeDialog.close();
-  byId("visit-code").value = couponCode;
-  byId("channel").value = source;
-  byId("visit-code").focus();
-});
-
-byId("visit-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const data = new FormData(form);
-  const code = data.get("code").toUpperCase().trim();
-  const ticket = data.get("ticket");
-  const cost = data.get("cost");
-  const campaign = sourceCodes.has(code);
-  if (!campaign && code !== "CLUB-DEMO") {
-    setText("visit-feedback", "Código desconocido. Prueba con CLUB-DEMO o copia el código de campaña.");
-    return;
-  }
-  if (campaign && !state.promo.active) {
-    setText("visit-feedback", "La campaña está en pausa. Actívala para simular una validación.");
-    return;
-  }
-  if (campaign && state.entries.filter((entry) => entry.campaign).length >= (state.promo.limit ?? 12)) {
-    setText("visit-feedback", "El cupo de la campaña de prueba está completo.");
-    return;
-  }
-  if ((ticket === "") !== (cost === "")) {
-    setText("visit-feedback", "Introduce ambos importes o deja los dos en blanco.");
-    return;
-  }
-  const inferredChannel = sourceCodes.get(code);
-  const chosenChannel = data.get("channel");
-  const channel = chosenChannel === channels[0] ? inferredChannel ?? chosenChannel : chosenChannel;
-  const hadFullCard = state.stamps >= state.goal;
-  state.entries.push({
-    campaign,
-    channel,
-    ticket: ticket === "" ? null : Math.round(Number(ticket) * 100),
-    cost: cost === "" ? null : Math.round(Number(cost) * 100)
-  });
-  if (!hadFullCard) state.stamps += 1;
-  saveState();
-  form.reset();
-  setText("visit-feedback", hadFullCard ? "Visita registrada. Simula el canje para empezar otra tarjeta." : "Visita registrada y sello añadido a la tarjeta.");
-});
-
-byId("redeem").addEventListener("click", () => {
-  if (state.stamps < state.goal) return;
-  state.stamps = 0;
-  state.redeems += 1;
-  saveState();
-  setText("visit-feedback", "Canje de prueba registrado. La tarjeta vuelve a cero.");
-});
-
 byId("reset").addEventListener("click", () => {
-  state = initialState();
-  byId("visit-form").reset();
-  saveState();
-  setText("promo-feedback", "");
-  setText("visit-feedback", "La demo se ha restablecido.");
+  saveState(defaults);
+  syncSettings();
+  setText("settings-feedback", "");
+  setText("owner-feedback", "Demo restablecida.");
+});
+
+window.addEventListener("storage", (event) => {
+  if (event.key !== storageKey) return;
+  state = readState(event.newValue);
+  if (!byId("settings-form").contains(document.activeElement)) syncSettings();
+  render();
 });
 
 const galleryDialog = byId("gallery-dialog");
@@ -189,4 +128,5 @@ document.querySelectorAll("[data-gallery]").forEach((button) => {
   });
 });
 
+syncSettings();
 render();
